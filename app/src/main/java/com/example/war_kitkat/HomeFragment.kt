@@ -6,10 +6,12 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import com.example.war_kitkat.databinding.FragmentHomeBinding
+import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import java.text.NumberFormat
+import java.util.Locale
 
 class HomeFragment : Fragment() {
 
@@ -17,9 +19,7 @@ class HomeFragment : Fragment() {
     private val binding get() = _binding!!
 
     override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
+        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
     ): View {
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
         return binding.root
@@ -28,35 +28,47 @@ class HomeFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        (requireActivity() as AppCompatActivity).setSupportActionBar(binding.toolbarHome)
-        (requireActivity() as AppCompatActivity).supportActionBar?.title = "WAR KitKat Hub"
+        muatRingkasanDashboard()
 
-        binding.btnExplore.setOnClickListener {
-            startActivity(Intent(requireContext(), SnackActivity::class.java))
+        // Klik kartu layanan -> Pindah otomatis ke Tab Bawah "Panen & Kasbon"
+        binding.cardMenuTimbangan.setOnClickListener {
+            pindahKeTabPanen()
+        }
+
+        binding.cardMenuKasbon.setOnClickListener {
+            pindahKeTabPanen()
         }
 
         binding.btnWeb.setOnClickListener {
             startActivity(Intent(requireContext(), WebViewActivity::class.java))
         }
-
-        binding.btnLogout.setOnClickListener {
-            AlertDialog.Builder(requireContext())
-                .setTitle("Konfirmasi Logout")
-                .setMessage("Apakah Anda yakin ingin keluar?")
-                .setPositiveButton("Ya") { dialog, _ ->
-                    val sharedPref = requireContext().getSharedPreferences("user_pref", Context.MODE_PRIVATE)
-                    sharedPref.edit().clear().apply()
-
-                    val intent = Intent(requireContext(), AuthActivity::class.java)
-                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                    startActivity(intent)
-                    requireActivity().finish()
-                    dialog.dismiss()
-                }
-                .setNegativeButton("Batal") { dialog, _ -> dialog.dismiss() }
-                .show()
-        }
     }
+
+    override fun onResume() {
+        super.onResume()
+        muatRingkasanDashboard()
+    }
+
+    private fun muatRingkasanDashboard() {
+        val ctx = requireContext()
+        val profilPref = ctx.getSharedPreferences("profil_petani", Context.MODE_PRIVATE)
+        val riwayatPref = ctx.getSharedPreferences("riwayat_petani", Context.MODE_PRIVATE)
+
+        val nama = profilPref.getString("petani_nama", "Wulan Aulia Rahma") ?: "Wulan Aulia Rahma"
+        val netto = riwayatPref.getFloat("last_netto", 0f).toDouble()
+        val kasbon = riwayatPref.getFloat("last_kasbon", 0f).toDouble()
+        val formatRp = NumberFormat.getCurrencyInstance(Locale("in", "ID"))
+
+        binding.tvSapaanPetani.text = "Halo, $nama"
+        binding.tvDashNetto.text = String.format(Locale.US, "%.1f Kg", netto)
+        binding.tvDashKasbon.text = formatRp.format(kasbon)
+    }
+
+    private fun pindahKeTabPanen() {
+        val bottomNav = requireActivity().findViewById<BottomNavigationView>(R.id.bottom_nav_view)
+        bottomNav?.selectedItemId = R.id.nav_product
+    }
+
 
     override fun onDestroyView() {
         super.onDestroyView()

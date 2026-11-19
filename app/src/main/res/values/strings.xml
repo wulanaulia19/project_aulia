@@ -1,8 +1,8 @@
 <resources>
-    <string name="app_name">WAR KitKat</string>
+    <string name="app_name">Verdant Palma</string>
     <string name="title_home">WAR KitKat Hub</string>
     <string name="title_detail">KitKat Break Lounge</string>
-    <string name="title_web">KitKat Official Web</string>
+    <string name="title_web">Info Sawit</string>
     <string name="btn_detail">Explore KitKat</string>
     <string name="btn_web">Kunjungi Web Resmi</string>
     <!-- TODO: Remove or change this placeholder text -->

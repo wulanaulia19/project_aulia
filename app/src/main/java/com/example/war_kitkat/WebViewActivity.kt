@@ -23,14 +23,14 @@ class WebViewActivity : AppCompatActivity() {
             setHomeAsUpIndicator(R.drawable.ic_arrow_back)
         }
 
-        binding.webViewKitKat.webViewClient = WebViewClient()
-        binding.webViewKitKat.settings.javaScriptEnabled = true
-        binding.webViewKitKat.loadUrl("https://www.kitkat.co.id/")
+        binding.webView.webViewClient = WebViewClient()
+        binding.webView.settings.javaScriptEnabled = true
+        binding.webView.loadUrl("https://www.infosawit.com/")
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (binding.webViewKitKat.canGoBack()) {
-                    binding.webViewKitKat.goBack()
+                if (binding.webView.canGoBack()) {
+                    binding.webView.goBack()
                 } else {
                     isEnabled = false
                     onBackPressedDispatcher.onBackPressed()

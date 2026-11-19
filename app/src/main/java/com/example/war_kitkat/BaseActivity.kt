@@ -36,7 +36,7 @@ class BaseActivity : AppCompatActivity() {
                     true
                 }
                 R.id.nav_product -> {
-                    replaceFragment(ProductFragment())
+                    replaceFragment(PanenFragment())
                     true
                 }
                 R.id.nav_profile -> {

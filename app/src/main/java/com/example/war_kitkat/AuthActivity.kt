@@ -32,37 +32,30 @@ class AuthActivity : AppCompatActivity() {
             val inputUsername = binding.etUsername.text.toString().trim()
             val inputPassword = binding.etPassword.text.toString().trim()
 
-            // Mengambil kredensial yang tersimpan di SharedPreferences
-            val accountPref = getSharedPreferences("user_account", Context.MODE_PRIVATE)
-            val savedUser = accountPref.getString("registered_username", "") ?: ""
-            val savedPass = accountPref.getString("registered_password", "") ?: ""
-
-            // Rule 1: username == password
-            val isRule1Valid = inputUsername.isNotEmpty() && inputPassword.isNotEmpty() && inputUsername == inputPassword
-            // Rule 2: username dan password cocok dengan data SharedPreferences
-            val isRule2Valid = savedUser.isNotEmpty() && inputUsername == savedUser && inputPassword == savedPass
-
-            if (isRule1Valid || isRule2Valid) {
-                // Simpan status login
-                val userPref = getSharedPreferences("user_pref", Context.MODE_PRIVATE)
-                userPref.edit().apply {
-                    putBoolean("isLogin", true)
-                    putString("username", inputUsername)
-                    apply()
-                }
-
-                // Arahkan ke halaman utama/BaseActivity
-                startActivity(Intent(this, BaseActivity::class.java))
-                finish()
-            } else {
-                // Pesan error menggunakan MaterialAlertDialog
-                MaterialAlertDialogBuilder(this)
-                    .setTitle("Autentikasi Gagal")
-                    .setMessage("Username atau Password salah! Pastikan kredensial Anda sesuai.")
-                    .setPositiveButton("Coba Lagi") { dialog, _ -> dialog.dismiss() }
-                    .show()
+            if (inputUsername.isEmpty() || inputPassword.isEmpty()) {
+                showLoginFailed("Username dan password wajib diisi.")
+                return@setOnClickListener
+            }
+            binding.btnLogin.isEnabled = false
+            UserRepository.login(inputUsername, inputPassword) { result ->
+                binding.btnLogin.isEnabled = true
+                result.onSuccess { user ->
+                    if (user == null) {
+                        showLoginFailed("Username atau Password salah! Pastikan kredensial Anda sesuai.")
+                    } else {
+                        Session.save(this, user.getLong("id"), user.getString("nama"), user.getString("username"))
+                        startActivity(Intent(this, BaseActivity::class.java))
+                        finish()
+                    }
+                }.onFailure { showLoginFailed(it.message ?: "Gagal terhubung ke server.") }
             }
         }
+    }
+
+    private fun showLoginFailed(msg: String) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Autentikasi Gagal").setMessage(msg)
+            .setPositiveButton("Coba Lagi") { d, _ -> d.dismiss() }.show()
     }
 
     private fun setupPasswordToggle() {

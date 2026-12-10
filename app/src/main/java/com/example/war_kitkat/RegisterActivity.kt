@@ -55,33 +55,33 @@ class RegisterActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            // Simpan seluruh data akun ke SharedPreferences
-            val accountPref = getSharedPreferences("user_account", Context.MODE_PRIVATE)
-            accountPref.edit().apply {
-                putString("registered_name", nama)
-                putString("registered_email", email)
-                putString("registered_username", username)
-                putString("registered_password", password)
-                apply()
-            }
-
-            // Tampilkan dialog berhasil sebelum berpindah ke halaman success
-            MaterialAlertDialogBuilder(this)
-                .setTitle("Registrasi Berhasil")
-                .setMessage("Selamat, akun atas nama $nama berhasil didaftarkan!")
-                .setCancelable(false)
-                .setPositiveButton("Lanjut") { dialog, _ ->
-                    dialog.dismiss()
-                    val intent = Intent(this, RegisterSuccessActivity::class.java).apply {
-                        putExtra("REGISTERED_NAME", nama)
-                        putExtra("REGISTERED_EMAIL", email)
-                    }
-                    startActivity(intent)
-                    finish()
+            binding.btnSubmitRegister.isEnabled = false
+            UserRepository.register(nama, email, username, password) { result ->
+                binding.btnSubmitRegister.isEnabled = true
+                result.onSuccess {
+                    MaterialAlertDialogBuilder(this)
+                        .setTitle("Registrasi Berhasil")
+                        .setMessage("Selamat, akun atas nama $nama berhasil didaftarkan!")
+                        .setCancelable(false)
+                        .setPositiveButton("Lanjut") { dialog, _ ->
+                            dialog.dismiss()
+                            val intent = Intent(this, RegisterSuccessActivity::class.java).apply {
+                                putExtra("REGISTERED_NAME", nama)
+                                putExtra("REGISTERED_EMAIL", email)
+                            }
+                            startActivity(intent)
+                            finish()
+                        }.show()
+                }.onFailure { e ->
+                    val msg = if (e is SupabaseException && e.code == 409)
+                        "Username atau email sudah terdaftar. Gunakan yang lain."
+                    else e.message ?: "Terjadi kesalahan."
+                    showFailedDialog("Registrasi Gagal", msg)
                 }
-                .show()
+            }
         }
     }
+
 
     private fun showFailedDialog(title: String, message: String) {
         MaterialAlertDialogBuilder(this)
@@ -91,5 +91,6 @@ class RegisterActivity : AppCompatActivity() {
                 dialog.dismiss()
             }
             .show()
+
     }
 }

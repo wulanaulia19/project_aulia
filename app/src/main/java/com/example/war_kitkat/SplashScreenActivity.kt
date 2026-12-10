@@ -21,7 +21,7 @@ class SplashScreenActivity : AppCompatActivity() {
             delay(3000)
 
             val sharedPref = getSharedPreferences("user_pref", MODE_PRIVATE)
-            val isLogin = sharedPref.getBoolean("isLogin", false)
+            val isLogin = sharedPref.getBoolean("isLogin", false) && sharedPref.getLong("user_id", -1L) > 0
 
             val intent = if (isLogin) {
                 Intent(this@SplashScreenActivity, BaseActivity::class.java)

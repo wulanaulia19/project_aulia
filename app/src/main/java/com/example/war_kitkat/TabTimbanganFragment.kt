@@ -57,7 +57,6 @@ class TabTimbanganFragment : Fragment() {
         val taraStr = binding.etTara.text.toString().trim()
         val kasbonStr = binding.etKasbon.text.toString().trim()
 
-        // Memanfaatkan fitur error TextInputLayout (Pertemuan 10)
         if (brutoStr.isEmpty()) {
             binding.tilBruto.error = "Berat kotor wajib diisi"
             return
@@ -75,27 +74,31 @@ class TabTimbanganFragment : Fragment() {
             return
         }
 
-        val totalKotor = netto * hargaSawitPerKg
-        val bersih = totalKotor - kasbon
-
-        val pref = requireContext().getSharedPreferences("riwayat_petani", Context.MODE_PRIVATE)
-        pref.edit().apply {
-            putFloat("last_netto", netto.toFloat())
-            putFloat("last_kotor", totalKotor.toFloat())
-            putFloat("last_bersih", bersih.toFloat())
-            putFloat("last_kasbon", kasbon.toFloat())
-            apply()
+        binding.btnHitungPanen.isEnabled = false
+        PanenRepository.insert(Session.userId(requireContext()), Fmt.today(), bruto, tara, kasbon) { r ->
+            if (_binding == null) return@insert
+            binding.btnHitungPanen.isEnabled = true
+            r.onSuccess { p ->
+                requireContext().getSharedPreferences("riwayat_petani", Context.MODE_PRIVATE).edit().apply {
+                    putFloat("last_netto", p.netto.toFloat())
+                    putFloat("last_kotor", p.totalKotor.toFloat())
+                    putFloat("last_bersih", p.pendapatanBersih.toFloat())
+                    putFloat("last_kasbon", p.potonganKasbon.toFloat())
+                    apply()
+                }
+                tampilkanKeUI(p.netto, p.totalKotor, p.potonganKasbon, p.pendapatanBersih)
+                binding.etBruto.text?.clear(); binding.etTara.text?.clear(); binding.etKasbon.text?.clear()
+                MaterialAlertDialogBuilder(requireContext())
+                    .setTitle("Tersimpan ke Database")
+                    .setMessage("Timbangan netto ${String.format(Locale.US, "%.1f", p.netto)} Kg berhasil disimpan.")
+                    .setPositiveButton("OK", null).show()
+            }.onFailure {
+                MaterialAlertDialogBuilder(requireContext())
+                    .setTitle("Gagal Menyimpan").setMessage(it.message)
+                    .setPositiveButton("OK", null).show()
+            }
         }
-
-        tampilkanKeUI(netto, totalKotor, kasbon, bersih)
-
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Perhitungan Tersimpan")
-            .setMessage("Data timbangan netto ${String.format(Locale.US, "%.1f", netto)} Kg berhasil disimpan.")
-            .setPositiveButton("OK", null)
-            .show()
     }
-
     private fun muatDataTerakhir() {
         val pref = requireContext().getSharedPreferences("riwayat_petani", Context.MODE_PRIVATE)
         val netto = pref.getFloat("last_netto", 0f).toDouble()

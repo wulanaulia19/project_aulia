@@ -42,6 +42,10 @@ class HomeFragment : Fragment() {
         binding.btnWeb.setOnClickListener {
             startActivity(Intent(requireContext(), WebViewActivity::class.java))
         }
+        binding.cardMenuKasbon.setOnClickListener {
+            PanenFragment.initialTab = 2
+            pindahKeTabPanen()
+        }
     }
 
     override fun onResume() {
@@ -54,7 +58,7 @@ class HomeFragment : Fragment() {
         val profilPref = ctx.getSharedPreferences("profil_petani", Context.MODE_PRIVATE)
         val riwayatPref = ctx.getSharedPreferences("riwayat_petani", Context.MODE_PRIVATE)
 
-        val nama = profilPref.getString("petani_nama", "Wulan Aulia Rahma") ?: "Wulan Aulia Rahma"
+        val nama = Session.nama(ctx)
         val netto = riwayatPref.getFloat("last_netto", 0f).toDouble()
         val kasbon = riwayatPref.getFloat("last_kasbon", 0f).toDouble()
         val formatRp = NumberFormat.getCurrencyInstance(Locale("in", "ID"))
@@ -62,6 +66,20 @@ class HomeFragment : Fragment() {
         binding.tvSapaanPetani.text = "Halo, $nama"
         binding.tvDashNetto.text = String.format(Locale.US, "%.1f Kg", netto)
         binding.tvDashKasbon.text = formatRp.format(kasbon)
+
+        val uid = Session.userId(ctx)
+        PanenRepository.getAll(uid) { r ->
+            r.onSuccess { list ->
+                val b = _binding ?: return@onSuccess
+                b.tvDashNetto.text = Fmt.kg(list.firstOrNull()?.netto ?: 0.0)
+            }
+        }
+        KasbonRepository.getAll(uid) { r ->
+            r.onSuccess { list ->
+                val b = _binding ?: return@onSuccess
+                b.tvDashKasbon.text = Fmt.rupiah(list.filter { it.status != "Lunas" }.sumOf { it.jumlah })
+            }
+        }
     }
 
     private fun pindahKeTabPanen() {

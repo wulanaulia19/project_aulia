@@ -10,4 +10,13 @@
         <color name="text_sub">#5C6B73</color>
         <color name="neomorphic_shadow">#E1E8EE</color>
         <color name="white">#FFFFFF</color>
+        <color name="glass_white">#8CFFFFFF</color>
+        <color name="glass_white_strong">#B3FFFFFF</color>
+        <color name="glass_stroke">#B3FFFFFF</color>
+        <color name="glass_input">#73FFFFFF</color>
+        <color name="glass_lilac">#B3E6DEFA</color>
+        <color name="glass_pink">#B3F7D2E5</color>
+        <color name="glass_warm">#B3FCF1A2</color>
+        <color name="glass_primary">#E060939F</color>
+        <color name="glass_green">#B3E8F5E9</color>
 </resources>

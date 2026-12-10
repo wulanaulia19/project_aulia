@@ -37,6 +37,17 @@
             android:layout_height="wrap_content"
             android:text="Potong Kasbon" />
     </com.google.android.material.chip.ChipGroup>
+    <TextView
+        android:id="@+id/tvKosongPanen"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Belum ada riwayat panen"
+        android:textColor="@color/text_sub"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <!-- RecyclerView Daftar Riwayat Timbangan (Materi Pertemuan 11) -->
     <androidx.recyclerview.widget.RecyclerView

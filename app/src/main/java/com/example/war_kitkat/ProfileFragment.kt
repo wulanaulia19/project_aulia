@@ -37,9 +37,7 @@ class ProfileFragment : Fragment() {
                 .setMessage("Apakah Anda yakin ingin keluar dari akun Verdant Palma?")
                 .setNegativeButton("Tidak") { dialog, _ -> dialog.dismiss() }
                 .setPositiveButton("Ya, Keluar") { _, _ ->
-                    val userPref = requireContext().getSharedPreferences("user_pref", Context.MODE_PRIVATE)
-                    userPref.edit().putBoolean("isLogin", false).apply()
-
+                    Session.clear(requireContext())
                     val intent = Intent(requireContext(), AuthActivity::class.java)
                     intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                     startActivity(intent)

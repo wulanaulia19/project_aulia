@@ -336,7 +336,19 @@
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <!-- Tombol Logout -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnQrNota"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:layout_marginTop="16dp"
+                android:text="QR Nota Panen (Buat &amp; Scan)"
+                android:textAllCaps="false"
+                android:textColor="@color/text_main"
+                app:backgroundTint="@color/glass_white_strong"
+                app:cornerRadius="24dp"
+                app:strokeColor="@color/glass_stroke"
+                app:strokeWidth="1dp" />
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnWeb"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"

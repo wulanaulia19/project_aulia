@@ -46,6 +46,9 @@ class HomeFragment : Fragment() {
             PanenFragment.initialTab = 2
             pindahKeTabPanen()
         }
+        binding.btnQrNota.setOnClickListener {
+            startActivity(Intent(requireContext(), QrNotaActivity::class.java))
+        }
     }
 
     override fun onResume() {
